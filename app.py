@@ -17,12 +17,15 @@ API_URL = "https://junior237.app.n8n.cloud/webhook/f85520d5-94ae-454a-a4e1-87ef8
 # Initialisation de la session Streamlit
 # st.session_state permet de conserver les données entre les reruns
 if "messages" not in st.session_state:
-    st.session_state.messages = []  # Historique des messages
-    
+    st.session_state.messages = [
+        {
+            "role": "assistant",
+            "content": " Bonjour ! Je suis l'assistant virtuel de Junior.\n\nJe suis là pour vous faire découvrir son **parcours professionnel**, ses **compétences techniques** et ses **projets** les plus marquants.\n\nN'hésitez pas à me poser toutes vos questions ! "
+        }
+    ]  # Historique des messages avec message d'introduction
 if "session_id" not in st.session_state:
     # Génération d'un ID unique pour cette conversation
     st.session_state.session_id = str(uuid.uuid4())
-
 
 def call_chatbot_api(user_message: str, session_id: str) -> dict:
     """
@@ -31,7 +34,7 @@ def call_chatbot_api(user_message: str, session_id: str) -> dict:
     Args:
         user_message: Le message de l'utilisateur
         session_id: L'identifiant unique de la session
-        
+    
     Returns:
         dict: La réponse de l'API
     """
@@ -55,8 +58,8 @@ def call_chatbot_api(user_message: str, session_id: str) -> dict:
         
         # Vérification du statut de la réponse
         response.raise_for_status()
-        
         print(f"la reponse est la suivante {response.json()}")
+        
         # Retour de la réponse JSON
         return response.json()
         
@@ -68,7 +71,6 @@ def call_chatbot_api(user_message: str, session_id: str) -> dict:
             "error": True
         }
 
-
 def display_chat_history():
     """
     Affiche l'historique complet de la conversation.
@@ -76,7 +78,6 @@ def display_chat_history():
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
-
 
 # Interface utilisateur
 st.title("💬 Chatbot Assistant")
@@ -89,7 +90,12 @@ with st.sidebar:
     
     # Bouton pour réinitialiser la conversation
     if st.button("🔄 Nouvelle conversation"):
-        st.session_state.messages = []
+        st.session_state.messages = [
+            {
+                "role": "assistant",
+                "content": " Bonjour ! Je suis l'assistant virtuel de Junior.\n\nJe suis là pour vous faire découvrir son **parcours professionnel**, ses **compétences techniques** et ses **projets** les plus marquants.\n\nN'hésitez pas à me poser toutes vos questions !"
+            }
+        ]
         st.session_state.session_id = str(uuid.uuid4())
         st.rerun()
     
